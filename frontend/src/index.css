@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+#root {
+    box-sizing: border-box;
+}
+
+#loginpage {
+    background-image: url("../images/login.jpg");
+    background-repeat: no-repeat;
+    background-position: -80px -100px;
+}
+

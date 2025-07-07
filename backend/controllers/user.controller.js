@@ -1,0 +1,124 @@
+import User from "../models/user.model.js";
+import bcrypt from "bcrypt"
+import JWT from "jsonwebtoken";
+import dotenv from "dotenv"
+
+dotenv.config()
+
+export const addUser = async (req, res) => {
+    const user = req.body
+
+    if (!user.username || !user.password || !user.email) {
+        return res.status(400).json({success:false, message: "Missing Fields."})
+    }
+
+    try {
+        if (await User.exists({username: user.username})){
+            return res.status(409).json({success:false, message: "Username already exists."})
+        }
+        if (await User.exists({email: user.email})){
+            return res.status(409).json({success:false, message: "Email is already in use."})
+        }
+
+        const newUser = new User(user)
+        await newUser.save()
+        return res.status(200).json({success: true, message: "User Created Successfully."})
+    }
+    catch (error) {
+        console.log(error.message)
+        res.status(500).json({success: false, message: "Server Error."})
+    }
+}
+
+export const loginUser = async (req, res) => {
+    const { username, password } = req.body
+
+    if (!username || !password) {
+        return res.status(400).json({success:false, message: "Missing Fields."})
+    }
+
+    try {
+        const existingUser = await User.findOne({username: username})
+
+        if (!existingUser) {
+            return res.status(400).json({success:false, message:"User does not exist."})
+        }
+        const checkPassword = await bcrypt.compare(password, existingUser.password)
+
+        if (!checkPassword) {
+            return res.status(400).json({success:false, message:"Incorrect Password."})
+        }
+
+        const token = JWT.sign({username: username}, process.env.JWT_SECRET_KEY, {expiresIn: '1h'})
+        return res.status(200).json({success:true, data: token})
+    }
+    catch (error) {
+        return res.status(400).json({success: false, message: error.message})
+    }
+}
+
+export const getUserData =  async (req, res) => {
+    const { username } = req.user
+
+    if (!username) {
+        res.status(400).json({success:false, message: "Please input email."})
+    }
+
+    try {
+        const existingUser = await User.find({username: username})
+        res.status(201).json({success:true, data: existingUser})
+    }
+    catch (error) {
+        console.log(error.message)
+        res.status(500).json({success: false, message: "Get User Data Server Error."})
+    }
+
+}
+
+export const editCart = async (req, res) => {
+    const { email } = req.user
+    const { action } = req.query
+    const { productName, quantity } = req.body
+
+    // Enhanced validation
+    if (!productName || !quantity || quantity <= 0) {
+        return res.status(400).json({success: false, message: "Valid product name and quantity required"})
+    }
+
+    if (!['add', 'remove'].includes(action)) {
+        return res.status(400).json({success: false, message: "Action must be 'add' or 'remove'"})
+    }
+    
+    try {
+        const user = await User.findOne({email: email})
+        if (!user) {
+            return res.status(404).json({success: false, message: "User not found"})
+        }
+
+        const productIndex = user.shoppingCart.findIndex(item => item.productName === productName)
+        
+        if (action === 'add') {
+            if (productIndex >= 0) {
+                user.shoppingCart[productIndex].quantity += Number(quantity)
+            } else {
+                user.shoppingCart.push({productName, quantity: Number(quantity)})
+            }
+        } else { // remove
+            if (productIndex >= 0) {
+                user.shoppingCart[productIndex].quantity -= 1
+                if (user.shoppingCart[productIndex].quantity <= 0) {
+                    user.shoppingCart.splice(productIndex, 1)
+                }
+            } else {
+                return res.status(400).json({success: false, message: "Item doesn't exist in cart"})
+            }
+        }
+
+        await user.save()
+        res.status(200).json({success: true, data: user.shoppingCart, message: "Cart updated successfully"})
+    }
+    catch (error) {
+        console.log(error.message)
+        res.status(500).json({success: false, message: "Shopping Cart Server Error"})
+    }
+}
