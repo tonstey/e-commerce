@@ -1,5 +1,5 @@
 import User from "../models/user.model.js";
-import bcrypt from "bcrypt";
+import * as argon2 from "argon2";
 import JWT from "jsonwebtoken";
 import dotenv from "dotenv";
 
@@ -83,7 +83,7 @@ export const loginUser = async (req, res) => {
         .status(400)
         .json({ success: false, message: "User does not exist." });
     }
-    const checkPassword = await bcrypt.compare(password, existingUser.password);
+    const checkPassword = await argon2.verify(existingUser.password, password);
 
     if (!checkPassword) {
       return res
