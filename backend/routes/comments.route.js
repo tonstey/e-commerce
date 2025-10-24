@@ -3,9 +3,9 @@ import { createComment, deleteComment, editComment, getProductComments, getUserC
 
 const router = express.Router()
 
-router.get("/:userID", getUserComments)
-router.get("/:productID", getProductComments)
-router.post("/", createComment)
+router.get("/user/:userID", getUserComments)
+router.get("/product/:productID", getProductComments)
+router.post("/create", createComment)
 router.put("/:commentID", editComment)
 router.delete("/:commentID", deleteComment)
 
