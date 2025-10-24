@@ -10,6 +10,6 @@ router.post("/register", addUser)
 
 router.post("/login", loginUser)
 
-router.put("/editCart", authenticate, editCart)
+router.put("/editCart/:userID", editCart)
 
 export default router

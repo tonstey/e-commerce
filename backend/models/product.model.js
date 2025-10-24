@@ -9,7 +9,7 @@ const productSchema = new mongoose.Schema({
     ratings: {  type: Map, 
                 of: new mongoose.Schema({
                     name: {type: String, required: true},
-                    rating: {type: String, required: true},
+                    rating: {type: Number, required: true},
                 }), 
                 default: {}
              },

@@ -7,15 +7,27 @@ const userSchema = new mongoose.Schema({
     password: {type: String, required: true},
     isAdmin: {type: Boolean, default: false},
     shoppingCart: [{
+        productID: {
+            type: mongoose.Schema.ObjectId,
+            required: true
+        },
+
         productName: {
             type: String,
-            required: true,
+            required: true
         },
+
+        price: {
+            type: Number,
+            required: true
+        },
+
         quantity: {
             type: Number,
             required: true,
             min: 1,
         },
+
     }]
 }, {
     timestamps: true,
