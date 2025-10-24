@@ -9,7 +9,7 @@ export const createComment = async (comment) => {
     return { success: false, message: "Missing Product ID" };
   }
 
-  const res = await fetch(`/api/comments/create`, {
+  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/comments/create`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

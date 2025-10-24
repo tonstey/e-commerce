@@ -11,7 +11,7 @@ export const useUserStore = create(
           return { success: false, message: "Please fill out all fields" };
         }
 
-        const res = await fetch("/api/users/register", {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/users/register`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -31,7 +31,7 @@ export const useUserStore = create(
           return { success: false, message: "Please provide all fields" };
         }
 
-        const resToken = await fetch(`/api/users/login`, {
+        const resToken = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/users/login`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -45,7 +45,7 @@ export const useUserStore = create(
 
         const token = data.data;
 
-        const resInfo = await fetch(`/api/users/`, {
+        const resInfo = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/users/`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -63,7 +63,7 @@ export const useUserStore = create(
 
       editCart: async (product, userData) => {
         const res = await fetch(
-          `/api/users/editCart/${userData._id}?action=${product.action}`,
+          `${import.meta.env.VITE_BACKEND_URL}/api/users/editCart/${userData._id}?action=${product.action}`,
           {
             method: "PUT",
             headers: {

@@ -5,7 +5,7 @@ import { RiShoppingCart2Line } from "react-icons/ri";
 
 export default function NavBar() {
   const activeUser = useUserStore((state) => state.activeUser);
-  const { logout } = useUserStore();
+  const logout = useUserStore((state) => state.logout);
 
   const navigate = useNavigate();
 

@@ -2,9 +2,19 @@ import React from "react";
 import NavBar from "../components/Navbar";
 
 import { useUserStore } from "../../store/user";
-import { createComment } from "../../store/image";
+import { createComment } from "../../store/comment";
 
-import { useNumberInput, HStack, Button, Input } from "@chakra-ui/react";
+import {
+  useNumberInput,
+  HStack,
+  Button,
+  Input,
+  Popover,
+  PopoverArrow,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTrigger,
+} from "@chakra-ui/react";
 import { FaStar } from "react-icons/fa";
 import { useParams, useNavigate } from "react-router-dom";
 
@@ -13,10 +23,12 @@ import CustomerReviews from "../components/CustomerReviews";
 export default function ProductPage() {
   // BEGIN PAGE SETUP
   const { productid } = useParams();
-  const { activeUser } = useUserStore();
+  const { activeUser, editCart } = useUserStore();
 
   const [productData, setProductData] = React.useState(null);
   const [commentsData, setCommentsData] = React.useState(null);
+
+  const [openPopup, setOpenPopup] = React.useState(false);
 
   const [commentAmt, setCommentAmt] = React.useState(0);
   const [commentsLimit, setCommentsLimit] = React.useState(10);
@@ -25,16 +37,20 @@ export default function ProductPage() {
 
   React.useEffect(() => {
     const setup = async () => {
-      await fetch(`/api/products/${productid}`)
+      await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/products/${productid}`,
+      )
         .then((res) => res.json())
         .then((data) => setProductData(data.data));
     };
     setup();
-  }, []);
+  }, [productid]);
 
   React.useEffect(() => {
     const setup = async () => {
-      await fetch(`/api/comments/product/${productid}?limit=${commentsLimit}`)
+      await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/comments/product/${productid}?limit=${commentsLimit}`,
+      )
         .then((res) => res.json())
         .then((data) => {
           setCommentsData(data.data.commentList);
@@ -71,7 +87,27 @@ export default function ProductPage() {
   const dec = getDecrementButtonProps();
   const input = getInputProps();
 
-  const addToShoppingCart = () => {};
+  const addToShoppingCart = () => {
+    if (activeUser) {
+      if (value > 0) {
+        const cartItem = {
+          productID: productData._id,
+          productName: productData.name,
+          price: productData.price,
+          quantity: value,
+          action: "add",
+        };
+
+        editCart(cartItem, activeUser);
+        setOpenPopup(true);
+        setTimeout(() => {
+          setOpenPopup(false);
+        }, "1750");
+      }
+    } else {
+      navigate("/login");
+    }
+  };
   // END QUANTITY SECTION
 
   // BEGIN REVIEW SECTION
@@ -136,8 +172,10 @@ export default function ProductPage() {
               <h1 className="text-3xl font-bold">{productData.name}</h1>
               <h1 className="text-2xl">{`$${productData.price}`}</h1>
               <div className="flex w-[80%] justify-center">
-                <h1 className="mr-3">Tag:</h1>
-                <h1 className="rounded-lg bg-gray-200 px-5 py-1 text-sm">{}</h1>
+                <h1 className="mr-3">Tag: </h1>
+                <h1 className="rounded-lg bg-gray-200 px-5 py-1 text-sm font-semibold">
+                  {productData.tag}
+                </h1>
               </div>
 
               <p className="w-[90%]">{productData.description}</p>
@@ -152,9 +190,22 @@ export default function ProductPage() {
                 </Button>
               </HStack>
 
-              <Button w={"12rem"} h={"3rem"} bg={"gray.200"}>
-                Add to Cart
-              </Button>
+              <Popover isOpen={openPopup}>
+                <PopoverTrigger>
+                  <Button
+                    w={"10rem"}
+                    h={"3rem"}
+                    bg={"gray.200"}
+                    onClick={addToShoppingCart}
+                  >
+                    Add to Cart
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent w={"10rem"} textAlign={"center"}>
+                  <PopoverArrow />
+                  <PopoverHeader>Added to cart!</PopoverHeader>
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
 

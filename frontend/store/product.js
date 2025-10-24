@@ -22,7 +22,7 @@ export const useProductStore = create((set) => ({
     }
 
     const res = await fetch(
-      `/api/products/?limit=${limit}&categories=${category}&${sortQuery}`,
+      `${import.meta.env.VITE_BACKEND_URL}/api/products/?limit=${limit}&categories=${category}&${sortQuery}`,
     );
     const data = await res.json();
     set({ products: data.data.products });
@@ -30,14 +30,16 @@ export const useProductStore = create((set) => ({
   },
 
   fetchSomeProducts: async (ids) => {
-    console.log(ids);
-    const res = await fetch(`/api/products/productSubset`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    const res = await fetch(
+      `${import.meta.env.VITE_BACKEND_URL}/api/products/productSubset`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ids: ids }),
       },
-      body: JSON.stringify({ ids: ids }),
-    });
+    );
     const data = await res.json();
     return data.data;
   },
@@ -58,10 +60,13 @@ export const useProductStore = create((set) => ({
     formData.append("product", JSON.stringify(newProduct));
 
     try {
-      const res = await fetch("/api/products/create", {
-        method: "POST",
-        body: formData,
-      });
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/products/create`,
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
 
       if (!res.ok) {
         const error = await res.json();
@@ -103,10 +108,13 @@ export const useProductStore = create((set) => ({
     // END
 
     try {
-      const res = await fetch(`/api/products/${pid}`, {
-        method: "PUT",
-        body: formData,
-      });
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/products/${pid}`,
+        {
+          method: "PUT",
+          body: formData,
+        },
+      );
 
       if (!res.ok) {
         const error = await res.json();
@@ -133,9 +141,12 @@ export const useProductStore = create((set) => ({
   },
 
   deleteProduct: async (pid) => {
-    const res = await fetch(`/api/products/${pid}`, {
-      method: "DELETE",
-    });
+    const res = await fetch(
+      `${import.meta.env.VITE_BACKEND_URL}/api/products/${pid}`,
+      {
+        method: "DELETE",
+      },
+    );
     const data = await res.json();
 
     if (!data.success) return { success: false, message: data.message };

@@ -1,6 +1,7 @@
+import { useNavigate } from "react-router-dom";
+
 import NavBar from "../components/Navbar";
 import ShoppingCartItem from "../components/ShoppingCartItem";
-import { useNavigate } from "react-router-dom";
 import { useUserStore } from "../../store/user";
 
 export default function PurchasePage() {

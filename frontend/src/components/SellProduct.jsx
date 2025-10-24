@@ -1,5 +1,5 @@
 import React from "react";
-
+import { Link, useNavigate } from "react-router-dom";
 import {
   useNumberInput,
   HStack,
@@ -11,7 +11,7 @@ import {
   PopoverHeader,
   PopoverTrigger,
 } from "@chakra-ui/react";
-import { Link, useNavigate } from "react-router-dom";
+
 import { useUserStore } from "../../store/user";
 
 export default function SellProduct({ itemProperties }) {

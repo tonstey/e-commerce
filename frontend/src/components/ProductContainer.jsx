@@ -1,7 +1,9 @@
 import React from "react";
+
 import ProductEditor from "./ProductEditor";
-import { FaPenToSquare, FaTrash } from "react-icons/fa6";
 import { useProductStore } from "../../store/product";
+
+import { FaPenToSquare, FaTrash } from "react-icons/fa6";
 
 export default function ProductContainer({ product }) {
   const [productModal, setProductModal] = React.useState(false);

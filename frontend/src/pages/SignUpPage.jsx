@@ -1,10 +1,11 @@
 import React from "react";
-
 import { Link, useNavigate } from "react-router-dom";
-import { GoArrowLeft } from "react-icons/go";
+import { validate } from "email-validator";
+
 import { useUserStore } from "../../store/user";
 import PasswordInput from "../components/PasswordInput";
-import validator from "validator";
+
+import { GoArrowLeft } from "react-icons/go";
 
 export default function SignUpPage() {
   const [newUser, setNewUser] = React.useState({
@@ -17,8 +18,8 @@ export default function SignUpPage() {
   const navigate = useNavigate();
 
   const handleSignup = async () => {
-    if (!validator.isEmail(newUser.email)) {
-      console.log("Invalid email");
+    if (!validate(newUser.email)) {
+      alert("Invalid email");
       return;
     }
 

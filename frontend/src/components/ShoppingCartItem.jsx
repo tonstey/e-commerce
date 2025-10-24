@@ -1,10 +1,9 @@
 import { useUserStore } from "../../store/user";
-
 import { useNumberInput, HStack, Button } from "@chakra-ui/react";
+
 import { FaTrash } from "react-icons/fa";
 
 export default function ShoppingCartItem({ cartItem }) {
-  console.log(cartItem);
   const { activeUser, editCart } = useUserStore();
 
   const { value, getIncrementButtonProps, getDecrementButtonProps } =

@@ -22,14 +22,17 @@ export default function HomePage() {
   const [chooseCategory, setChooseCategory] = React.useState("All");
   const [chooseSort, setChooseSort] = React.useState("default");
 
+  const [status, setStatus] = React.useState("idle");
+
   const { products, fetchProducts } = useProductStore();
 
-  console.log(chooseCategory);
   React.useEffect(() => {
     const getProducts = async () => {
+      setStatus("loading");
       setProductLimit(
         await fetchProducts(limitAmt, chooseCategory, chooseSort),
       );
+      setStatus("idle");
     };
     getProducts();
   }, [limitAmt, chooseCategory, chooseSort]);
@@ -115,27 +118,31 @@ export default function HomePage() {
 
         <hr className="h-0.4 mt-3 w-[80%] bg-black" />
 
-        <div className="mx-auto my-12 flex w-[82%] flex-col items-center gap-12">
-          <div className="grid w-full grid-cols-1 justify-items-center gap-y-24 md:grid-cols-2 lg:grid-cols-3">
-            {products ? (
-              products.map((item) => (
-                <SellProduct key={item._id} itemProperties={item} />
-              ))
+        {status === "idle" ? (
+          <div className="mx-auto my-12 flex w-[82%] flex-col items-center gap-12">
+            <div className="grid w-full grid-cols-1 justify-items-center gap-y-24 md:grid-cols-2 lg:grid-cols-3">
+              {products ? (
+                products.map((item) => (
+                  <SellProduct key={item._id} itemProperties={item} />
+                ))
+              ) : (
+                <h1 className="">There are no available products.</h1>
+              )}
+            </div>
+            {productLimit < limitAmt ? (
+              ""
             ) : (
-              <h1 className="">There are no available products.</h1>
+              <button
+                className="bottom-2 rounded-lg border border-slate-500 px-4 py-2 text-xl shadow-lg hover:bg-slate-300"
+                onClick={() => setLimitAmt((prev) => (prev += 5))}
+              >
+                Show More
+              </button>
             )}
           </div>
-          {productLimit < limitAmt ? (
-            ""
-          ) : (
-            <button
-              className="bottom-2 rounded-lg border border-slate-500 px-4 py-2 text-xl shadow-lg hover:bg-slate-300"
-              onClick={() => setLimitAmt((prev) => (prev += 5))}
-            >
-              Show More
-            </button>
-          )}
-        </div>
+        ) : (
+          <img src="loading.jpg" className="h-[25%]" />
+        )}
       </div>
     </>
   );

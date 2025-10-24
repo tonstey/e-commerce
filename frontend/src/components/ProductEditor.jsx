@@ -1,7 +1,4 @@
 import React from "react";
-
-import { useProductStore } from "../../store/product.js";
-
 import Select from "react-select";
 import {
   Modal,
@@ -13,6 +10,8 @@ import {
   ModalCloseButton,
   Button,
 } from "@chakra-ui/react";
+
+import { useProductStore } from "../../store/product.js";
 
 export default function ProductEditor({
   openModal,
@@ -189,7 +188,6 @@ export default function ProductEditor({
                 }
                 onChange={(e) =>
                   setProduct((prev) => {
-                    console.log(e);
                     return { ...prev, tag: e ? e.value : "None" };
                   })
                 }
